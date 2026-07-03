@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Odoo 18 (docker attach)",
+      "type": "debugpy",
+      "request": "attach",
+      "connect": {
+        "host": "localhost",
+        "port": 5678
+      },
+      "pathMappings": [
+        {
+          "localRoot": "${workspaceFolder}/extra-addons",
+          "remoteRoot": "/mnt/extra-addons"
+        },
+        {
+          "localRoot": "${workspaceFolder}/addons",
+          "remoteRoot": "/mnt/addons"
+        }
+      ],
+      "justMyCode": false
+    }
+  ]
+}

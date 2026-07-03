@@ -1,0 +1,76 @@
+services:
+  db:
+    image: postgres:17
+    container_name: odoo18_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-odoo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-odoo}
+      POSTGRES_DB: postgres
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - odoo18_db_data:/var/lib/postgresql/data/pgdata
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-odoo}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  odoo:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: odoo18_web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${ODOO_PORT:-8069}:8069"
+      - "${ODOO_LONGPOLLING_PORT:-8072}:8072"
+      - "${DEBUGPY_PORT:-5678}:5678"
+    environment:
+      HOST: db
+      USER: ${POSTGRES_USER:-odoo}
+      PASSWORD: ${POSTGRES_PASSWORD:-odoo}
+      DEBUGPY_ENABLE: ${DEBUGPY_ENABLE:-true}
+      DEBUGPY_PORT: ${DEBUGPY_PORT:-5678}
+      ODOO_DEV_FLAGS: ${ODOO_DEV_FLAGS:-all}
+      ODOO_WORKERS: ${ODOO_WORKERS:-0}
+    volumes:
+      - odoo18_web_data:/var/lib/odoo
+      - ./config:/etc/odoo
+      - ./extra-addons:/mnt/extra-addons
+      - ./addons:/mnt/addons
+    #command: ["/entrypoint-dev.sh"]
+    expose:
+      - "8069"
+      - "8072"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8069/web/login || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+      start_period: 120s
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: odoo18_nginx
+    restart: unless-stopped
+    depends_on:
+      odoo:
+        condition: service_healthy
+    ports:
+      - "${NGINX_HTTP_PORT:-80}:80"
+      - "${NGINX_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - nginx_cache:/var/cache/nginx
+
+volumes:
+  odoo18_db_data:
+  odoo18_web_data:
+  nginx_cache:

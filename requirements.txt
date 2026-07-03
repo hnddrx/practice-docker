@@ -1,0 +1,19 @@
+# AI providers (multi-provider AI extraction / summarization)
+openai
+anthropic
+google-generativeai
+
+# OCR fallback stack
+pytesseract
+pdf2image
+Pillow
+
+# Microsoft Graph / Outlook integration
+msal
+requests
+
+# HuggingFace inference (Qwen2.5-7B-Instruct, etc.)
+huggingface_hub
+
+# Remote debugger (VS Code attach) — dev only
+debugpy

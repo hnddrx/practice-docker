@@ -1,0 +1,11 @@
+.env
+*.pyc
+__pycache__/
+.idea/
+*.log
+filestore/
+sessions/
+nginx/certs/*.pem
+nginx/certs/*.key
+nginx/certs/*.crt
+!nginx/certs/.gitkeep
