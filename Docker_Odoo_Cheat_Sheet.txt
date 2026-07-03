@@ -1,0 +1,109 @@
+Docker + Odoo Development Cheat Sheet
+
+START PROJECT
+
+docker compose up -d
+
+Rebuild after Dockerfile/dependency changes: docker compose up –build -d
+
+Force rebuild: docker compose down docker compose up –build
+–force-recreate -d
+
+STOP PROJECT
+
+docker compose down docker compose stop docker compose start
+
+NUCLEAR RESET (Deletes DB Volume)
+
+docker compose down -v docker compose up –build -d
+
+CHECK CONTAINERS
+
+docker compose ps docker ps
+
+VIEW LOGS
+
+docker compose logs -f web docker compose logs –tail=100 web docker
+compose logs -f db
+
+ENTER CONTAINERS
+
+docker compose exec web bash docker compose exec db psql -U odoo
+
+PostgreSQL: doo
+
+UPGRADE AN ODOO MODULE
+
+docker compose exec web odoo -u module_name -d database_name
+–stop-after-init
+
+INSTALL A PYTHON PACKAGE
+
+Temporary: pip install pypdf
+
+Permanent: 1. Add to requirements.txt 2. docker compose up –build -d
+
+RESTART SERVICES
+
+docker compose restart web docker compose restart db docker compose
+restart
+
+CHECK ADDONS
+
+docker compose exec web ls /mnt/extra-addons
+
+CHECK ODOO CONFIG
+
+docker compose exec web cat /etc/odoo/odoo.conf
+
+COPY FILES
+
+Host -> Container: docker cp file.py web:/mnt/extra-addons/
+
+Container -> Host: docker cp web:/var/log/odoo .
+
+BUILD WITHOUT CACHE
+
+docker compose build –no-cache
+
+CLEANUP
+
+docker system prune -a docker system prune -a –volumes
+
+RESOURCE USAGE
+
+docker stats
+
+IMAGES / VOLUMES / NETWORKS
+
+docker images docker volume ls docker network ls
+
+INSPECT
+
+docker inspect web
+
+COMMON TROUBLESHOOTING
+
+Odoo logs: docker compose logs -f web
+
+Database logs: docker compose logs -f db
+
+Module changes not reflected: docker compose exec web odoo -u
+module_name -d database_name –stop-after-init docker compose restart web
+
+Check configuration: docker compose exec web cat /etc/odoo/odoo.conf
+
+CHECK RUNNING CONTAINERS
+
+docker ps
+
+GIT WORKFLOW
+
+git init git add . git commit -m “Initial commit” git remote -v git push
+-u origin main
+
+FIRST COMMANDS TO RUN WHEN SOMETHING BREAKS
+
+docker compose ps docker compose logs -f web docker compose logs -f db
+docker compose exec web bash cat /etc/odoo/odoo.conf docker stats docker
+images docker volume ls docker network ls
